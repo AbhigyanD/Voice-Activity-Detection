@@ -1,0 +1,35 @@
+# VAD Pipeline configuration
+# All values are overridable per-call via VADConfig dataclass.
+
+audio:
+  sample_rate: 16000          # Target sample rate (Hz); audio is resampled if needed
+  frame_duration_ms: 30       # WebRTC VAD frame size: 10 | 20 | 30 ms
+
+denoiser:
+  backend: "noisereduce"      # "noisereduce" | "spectral_subtraction"
+  prop_decrease: 0.8          # noisereduce: proportion of noise to subtract [0,1]
+  stationary: false           # noisereduce: assume stationary noise model
+  log_snr: true               # Log SNR before/after denoising
+
+vad:
+  engine: "webrtc"            # "webrtc" | "gmm" | "auto" (webrtc with gmm fallback)
+  aggressiveness: 2           # WebRTC aggressiveness 0–3
+  gmm_model_path: "models/gmm_vad.pkl"
+
+segmentation:
+  min_speech_duration_ms: 250   # Merge speech frames shorter than this
+  min_silence_duration_ms: 300  # Merge silence gaps shorter than this (padding)
+  padding_ms: 50                # Extra padding added around each segment
+
+features:
+  n_mfcc: 13
+  n_fft: 512
+  hop_length: 160             # 10 ms at 16 kHz
+  win_length: 400             # 25 ms window
+  include_delta: true
+  include_delta2: true
+  normalize: true             # Per-utterance z-score normalization
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
